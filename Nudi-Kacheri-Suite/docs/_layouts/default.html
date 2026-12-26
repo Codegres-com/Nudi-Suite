@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="kn" data-active-lang="kn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page.description | default: site.description }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="{{ '/index.kn.html' | relative_url }}">
+        <span class="brand-badge">ಕ</span>
+        <span data-lang="kn">ನುಡಿ ಕಚೇರಿ ಸೂಟ್</span>
+        <span data-lang="en">Nudi Kacheri Suite</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="{{ '/index.kn.html' | relative_url }}" data-lang="kn">ಮುಖಪುಟ</a>
+        <a href="{{ '/index.en.html' | relative_url }}" data-lang="en">Home</a>
+
+        <a href="{{ '/user/kn/index.html' | relative_url }}" data-lang="kn">ಬಳಕೆದಾರ ಮಾರ್ಗದರ್ಶಿ</a>
+        <a href="{{ '/user/en/index.html' | relative_url }}" data-lang="en">User Guide</a>
+
+        <a href="{{ '/user/kn/installation.html' | relative_url }}" data-lang="kn">ಸ್ಥಾಪನೆ</a>
+        <a href="{{ '/user/en/installation.html' | relative_url }}" data-lang="en">Installation</a>
+
+        <a href="{{ '/developer/index.html' | relative_url }}">Developer Docs</a>
+
+        <button type="button" id="lang-toggle" class="lang-btn" aria-label="Switch language">
+          English
+        </button>
+
+        <a class="nav-cta" href="https://github.com/kagapa-blr/Nudi-Kacheri-Suite/releases" target="_blank" rel="noopener">
+          <span data-lang="kn">ಬಿಡುಗಡೆಗಳು ↗</span>
+          <span data-lang="en">Releases ↗</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-wrapper">
+    <article class="doc-content">
+      {{ content }}
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <span>
+        <span data-lang="kn">© {{ 'now' | date: "%Y" }} KAGAPA (Kannada Kanaka Prathisthana) · ನುಡಿ ಕಚೇರಿ ಸೂಟ್</span>
+        <span data-lang="en">© {{ 'now' | date: "%Y" }} KAGAPA (Kannada Kanaka Prathisthana) · Nudi Kacheri Suite</span>
+      </span>
+      <div class="footer-links">
+        <a href="https://github.com/kagapa-blr/Nudi-Kacheri-Suite" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/kagapa-blr/Nudi-Kacheri-Suite/issues" target="_blank" rel="noopener" data-lang="kn">ಸಮಸ್ಯೆಗಳು</a>
+        <a href="https://github.com/kagapa-blr/Nudi-Kacheri-Suite/issues" target="_blank" rel="noopener" data-lang="en">Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'nudi_docs_lang';
+      const DEFAULT_LANG = 'kn';
+      const BASEURL = '{{ site.baseurl }}';
+      const btn = document.getElementById('lang-toggle');
+
+      function detectCurrentLang() {
+        const path = window.location.pathname;
+        if (path.includes('/developer/')) return 'en';
+        if (path.includes('/user/en/') || path.endsWith('.en.html')) return 'en';
+        if (path.includes('/user/kn/') || path.endsWith('.kn.html')) return 'kn';
+        try {
+          return localStorage.getItem(STORAGE_KEY) || DEFAULT_LANG;
+        } catch (e) {
+          return DEFAULT_LANG;
+        }
+      }
+
+      function getSwappedUrl(targetLang) {
+        const url = new URL(window.location.href);
+        let path = url.pathname;
+        const otherLang = targetLang === 'en' ? 'kn' : 'en';
+        const cleanBase = BASEURL.replace(/\/$/, '');
+
+        if (path.includes(`/user/${otherLang}/`)) {
+          path = path.replace(`/user/${otherLang}/`, `/user/${targetLang}/`);
+        } else if (path.endsWith(`.${otherLang}.html`)) {
+          path = path.replace(new RegExp(`\\.${otherLang}\\.html$`), `.${targetLang}.html`);
+        } else if (path.endsWith('/')) {
+          path = `${path}index.${targetLang}.html`;
+        } else if (path.endsWith('/index.html')) {
+          path = path.replace(/\/index\.html$/, `/index.${targetLang}.html`);
+        } else {
+          path = `${cleanBase}/index.${targetLang}.html`;
+        }
+
+        url.pathname = path;
+        return url.toString();
+      }
+
+      const currentLang = detectCurrentLang();
+      document.documentElement.setAttribute('lang', currentLang);
+      document.documentElement.setAttribute('data-active-lang', currentLang);
+
+      document.querySelectorAll('[data-lang]').forEach((el) => {
+        if (el.getAttribute('data-lang') === currentLang) {
+          el.classList.remove('lang-hidden');
+        } else {
+          el.classList.add('lang-hidden');
+        }
+      });
+
+      if (btn) {
+        btn.textContent = currentLang === 'kn' ? 'English' : 'ಕನ್ನಡ';
+        btn.setAttribute(
+          'title',
+          currentLang === 'kn' ? 'Switch to English' : 'ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಿ'
+        );
+
+        btn.addEventListener('click', () => {
+          const nextLang = currentLang === 'kn' ? 'en' : 'kn';
+          try {
+            localStorage.setItem(STORAGE_KEY, nextLang);
+          } catch (e) {
+            // Ignore storage restrictions
+          }
+          window.location.href = getSwappedUrl(nextLang);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-kn="ನುಡಿ ಕಚೇರಿ">Nudi Kacheri</title>
+    <link rel="icon" href="/nudi_logo.png" type="image/png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0c3a47" />
+  </head>
+  <body>
+    <main id="home">
+      <header>
+        <h1><img src="/nudi_logo.png" alt="" width="56" height="56" /> <span data-kn="ನುಡಿ ಕಚೇರಿ">Nudi Kacheri</span></h1>
+        <div id="menus"><span data-kn="ಮೆನು ಭಾಷೆ">Menu language</span></div>
+      </header>
+      <div class="actions">
+        <button id="new" class="primary" data-kn="ಹೊಸ ದಾಖಲೆ">New document</button>
+        <button id="open" data-kn="ದಾಖಲೆ ತೆರೆಯಿರಿ">Open a document</button>
+        <input id="file" type="file" accept=".docx,.doc,.odt,.rtf,.txt" hidden />
+      </div>
+      <p class="privacy" data-kn="ನಿಮ್ಮ ದಾಖಲೆಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತವೆ. ಯಾವುದನ್ನೂ ಅಪ್‌ಲೋಡ್ ಮಾಡುವುದಿಲ್ಲ.">Your documents stay on this device. Nothing is uploaded.</p>
+      <p id="offline-row" hidden><button id="offline" data-kn="ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ ಬಳಸಿ">Use without internet</button> <span id="offline-note" role="status"></span></p>
+      <section id="drafts" hidden>
+        <h2 data-kn="ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿರುವ ಕರಡುಗಳು">Drafts in this browser</h2>
+        <ul id="draft-list"></ul>
+      </section>
+      <footer><a href="/about.html" data-kn="ONLYOFFICE ಆಧಾರಿತ ಮಾರ್ಪಡಿಸಿದ ಆವೃತ್ತಿ – ಕುರಿತು ಮತ್ತು ಪರವಾನಗಿ">Modified version, based on ONLYOFFICE – about and licence</a></footer>
+    </main>
+    <div id="frame"><div id="editor"></div></div>
+    <section id="typing" aria-label="Kannada typing" hidden></section>
+    <div id="notice" role="status" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

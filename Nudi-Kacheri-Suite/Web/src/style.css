@@ -1,0 +1,47 @@
+@font-face { font-family: "Lohit Kannada"; src: url("/Lohit-Kannada.ttf"); font-display: swap; }
+:root { color: #1d2430; background: #f6f4ef; font: 17px/1.6 system-ui, "Noto Sans Kannada", "Nirmala UI", "Lohit Kannada", sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+#home { max-width: 44rem; margin: 0 auto; padding: 12vh 1.5rem 4rem; }
+h1 { margin: 0; font-size: 2.4rem; line-height: 1.3; }
+h2 { margin: 3rem 0 .5rem; font-size: 1.1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0 1rem; }
+button { font: inherit; padding: .6rem 1.2rem; border: 1px solid #a5281f; border-radius: .4rem; background: #fff; color: #a5281f; cursor: pointer; }
+button.primary { background: #a5281f; color: #fff; }
+button:hover { filter: brightness(.94); }
+:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+.privacy { color: #525c6b; }
+#draft-list { list-style: none; margin: 0; padding: 0; }
+#draft-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; padding: .6rem 0; border-top: 1px solid #ddd8cc; }
+#draft-list button { padding: .1rem .7rem; font-size: .9rem; }
+#draft-list a { flex: 1 1 12rem; color: #a5281f; overflow-wrap: anywhere; }
+time { color: #525c6b; font-size: .9rem; }
+#frame { display: none; position: fixed; inset: 0; background: #fff; }
+.editing #frame { display: block; }
+.editing #home { display: none; }
+.busy { cursor: progress; }
+.busy .actions { pointer-events: none; opacity: .6; }
+#notice { position: fixed; z-index: 10; left: 50%; bottom: 2.75rem; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; width: max-content; max-width: calc(100vw - 2rem); padding: .6rem 1rem; border-radius: .5rem; background: #1d2430; color: #fff; }
+#notice button { padding: .2rem .8rem; border-color: #fff; background: transparent; color: #fff; }
+button:disabled { opacity: .6; cursor: progress; }
+#offline-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; color: #525c6b; }
+#typing { position: fixed; z-index: 9; right: 1rem; bottom: 2.5rem; width: min(26rem, calc(100vw - 2rem)); max-height: calc(100vh - 5rem); overflow: auto; padding: 1rem 1.25rem; border: 1px solid #ddd8cc; border-radius: .6rem; background: #fff; box-shadow: 0 .5rem 2rem #0003; font-size: .95rem; }
+#typing header { display: flex; justify-content: space-between; align-items: center; }
+#typing h2 { margin: 0; }
+#typing header button { padding: .1rem .7rem; font-size: .9rem; }
+#typing p { margin: .5rem 0; color: #525c6b; }
+.choices { margin: .75rem 0; }
+.choices label { display: flex; align-items: baseline; gap: .6rem; padding: .3rem 0; cursor: pointer; }
+.choices input { accent-color: #a5281f; }
+.choices small { color: #525c6b; }
+.keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: .3rem; margin: .5rem 0 0; }
+.keys div { padding: .1rem .2rem; border: 1px solid #ddd8cc; border-radius: .3rem; text-align: center; }
+.keys dt { font-size: 1.15rem; line-height: 1.5; }
+.keys dd { margin: 0; color: #a5281f; font: 600 .8rem/1.4 ui-monospace, Consolas, monospace; }
+#home header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; }
+#menus { display: flex; align-items: center; gap: .6rem; color: #525c6b; font-size: .95rem; }
+#home h1 { display: flex; align-items: center; gap: .8rem; }
+#home h1 img { flex: none; }
+#home footer { margin-top: 3rem; font-size: .9rem; }
+#home footer a { color: #525c6b; }

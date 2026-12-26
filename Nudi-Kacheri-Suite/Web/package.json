@@ -1,0 +1,25 @@
+{
+  "name": "nudi-kacheri-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Kannada office editor that runs entirely in the browser. No server, no uploads.",
+  "scripts": {
+    "build:interface": "node scripts/build-interface.mjs",
+    "assets": "node scripts/build-assets.mjs",
+    "dev": "vite --host 127.0.0.1 --port 5180",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5181",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "eventemitter3": "^5.0.4",
+    "idb": "^8.0.4"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
