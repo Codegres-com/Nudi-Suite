@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "nudi-web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["E:/GitHub/Nudi-Suite/Nudi-Kacheri-Suite/Web/node_modules/vite/bin/vite.js", "E:/GitHub/Nudi-Suite/Nudi-Kacheri-Suite/Web", "--host", "127.0.0.1", "--port", "5180", "--strictPort"],
+      "port": 5180,
+      "url": "http://127.0.0.1:5180"
+    }
+  ]
+}
