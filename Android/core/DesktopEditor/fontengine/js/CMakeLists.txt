@@ -1,0 +1,361 @@
+cmake_minimum_required(VERSION 3.20)
+project(fonts)
+
+# -------------------------------------------------
+# Must use Emscripten
+# -------------------------------------------------
+if(NOT EMSCRIPTEN)
+    message(FATAL_ERROR "Build with Emscripten: emcmake cmake ...")
+endif()
+
+set(CORE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
+set(DESKTOP_ROOT ${CORE_ROOT}/DesktopEditor)
+
+include(${CORE_ROOT}/common.cmake)
+
+set(ZLIBNG_WASM_DIR    "${EO_CORE_3RD_PARTY_INSTALL_DIR}/zlib-ng-wasm")
+set(ZLIBNG_WASM_INCDIR "${ZLIBNG_WASM_DIR}/include")
+set(ZLIBNG_WASM_LIBDIR "${ZLIBNG_WASM_DIR}/lib")
+
+# -------------------------------------------------
+# Sources (from compile_files_array)
+# Pattern: <folder>/<file>
+# -------------------------------------------------
+
+set(SOURCES
+
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/common/constants.c
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/common/context.c
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/common/dictionary.c
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/common/platform.c
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/common/shared_dictionary.c
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/common/transform.c
+
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/dec/bit_reader.c
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/dec/decode.c
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/dec/huffman.c
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/dec/prefix.c
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/dec/state.c
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/dec/static_init.c
+
+    ${FREETYPE_SOURCES_DIR}/src/base/ftdebug.c
+    ${FREETYPE_SOURCES_DIR}/src/autofit/autofit.c
+    ${FREETYPE_SOURCES_DIR}/src/bdf/bdf.c
+    ${FREETYPE_SOURCES_DIR}/src/cff/cff.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftbase.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftbitmap.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftfstype.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftgasp.c
+    ${FREETYPE_SOURCES_DIR}/src/cache/ftcache.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftglyph.c
+    ${FREETYPE_SOURCES_DIR}/src/gzip/ftgzip.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftinit.c
+    ${FREETYPE_SOURCES_DIR}/src/lzw/ftlzw.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftstroke.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftsystem.c
+    ${FREETYPE_SOURCES_DIR}/src/smooth/smooth.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftbbox.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftbdf.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftcid.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftmm.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftpfr.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftsynth.c
+    ${FREETYPE_SOURCES_DIR}/src/base/fttype1.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftwinfnt.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftgxval.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftotval.c
+    ${FREETYPE_SOURCES_DIR}/src/base/ftpatent.c
+    ${FREETYPE_SOURCES_DIR}/src/pcf/pcf.c
+    ${FREETYPE_SOURCES_DIR}/src/pfr/pfr.c
+    ${FREETYPE_SOURCES_DIR}/src/psaux/psaux.c
+    ${FREETYPE_SOURCES_DIR}/src/pshinter/pshinter.c
+    ${FREETYPE_SOURCES_DIR}/src/psnames/psmodule.c
+    ${FREETYPE_SOURCES_DIR}/src/raster/raster.c
+    ${FREETYPE_SOURCES_DIR}/src/sfnt/sfnt.c
+    ${FREETYPE_SOURCES_DIR}/src/truetype/truetype.c
+    ${FREETYPE_SOURCES_DIR}/src/type1/type1.c
+    ${FREETYPE_SOURCES_DIR}/src/cid/type1cid.c
+    ${FREETYPE_SOURCES_DIR}/src/type42/type42.c
+    ${FREETYPE_SOURCES_DIR}/src/winfonts/winfnt.c
+    ${FREETYPE_SOURCES_DIR}/src/hvf/hvf.c
+    ${FREETYPE_SOURCES_DIR}/src/sdf/sdf.c
+    ${FREETYPE_SOURCES_DIR}/src/svg/svg.c
+    ${DESKTOP_ROOT}/graphics/GraphicsPath.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/cpp/text.cpp
+    ${DESKTOP_ROOT}/fontengine/ColrV1Renderer.cpp
+
+    ${DESKTOP_ROOT}/graphics/pro/js/wasm/src/lib/wasm_jmp.cpp
+
+    ${CORE_ROOT}/OfficeUtils/src/ioapibuf.c
+    ${CORE_ROOT}/OfficeUtils/js/../src/ZipBuffer.cpp
+    ${CORE_ROOT}/OfficeUtils/js/wasm/src/base.cpp
+
+    ${DESKTOP_ROOT}/graphics/Image.cpp
+    ${DESKTOP_ROOT}/raster/BgraFrame.cpp
+    ${DESKTOP_ROOT}/raster/Pnm/PnmFile.cpp
+    ${DESKTOP_ROOT}/raster/Ras/RasFile.cpp
+    ${DESKTOP_ROOT}/raster/WebP/WebPFile.cpp
+    ${DESKTOP_ROOT}/raster/ImageFileFormatChecker.cpp
+    ${DESKTOP_ROOT}/graphics/Matrix.cpp
+
+    ${DESKTOP_ROOT}/agg-2.4/src/agg_trans_affine.cpp
+    ${DESKTOP_ROOT}/agg-2.4/src/agg_bezier_arc.cpp
+
+    ${DESKTOP_ROOT}/raster/PICT/PICFile.cpp
+    #${DESKTOP_ROOT}/raster/PICT/pic.cpp
+
+    ${DESKTOP_ROOT}/graphics/pro/js/qt/raster/pro_Fonts_empty.cpp
+    ${DESKTOP_ROOT}/graphics/pro/js/qt/raster/pro_Graphics_empty.cpp
+    ${DESKTOP_ROOT}/graphics/pro/js/qt/raster/raster.cpp
+
+    ${DESKTOP_ROOT}/cximage/CxImage/ximaenc.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximaexif.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximage.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximainfo.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximajpg.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximalpha.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximapal.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximasel.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/xmemfile.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximapng.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximabmp.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximatran.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximatif.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/tif_xfile.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximagif.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximaico.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximatga.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximapcx.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximawbmp.cpp
+    ${DESKTOP_ROOT}/cximage/CxImage/ximapsd.cpp
+
+    ${DESKTOP_ROOT}/raster/Metafile/MetaFile.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Common/MetaFileTypes.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Common/MetaFileUtils.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Common/CPathConverter.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Common/CPath.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Common/CClip.cpp
+
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfInterpretator/CEmfInterpretator.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfInterpretator/CEmfInterpretatorArray.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfInterpretator/CEmfInterpretatorRender.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfInterpretator/CEmfInterpretatorSvg.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfParser/CEmfParser.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfParser/CEmfParserBase.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfParser/CEmfPlusParser.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfObjects.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfPlusObjects.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfPlayer.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Emf/EmfFile.cpp
+
+    ${DESKTOP_ROOT}/raster/Metafile/Wmf/WmfInterpretator/CInterpretatorSvgBase.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Wmf/WmfInterpretator/CWmfInterpretatorSvg.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Wmf/WmfInterpretator/CWmfInterpretatorRender.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Wmf/WmfInterpretator/cwmfinterpretator.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Wmf/WmfParser/CWmfParser.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Wmf/WmfParser/CWmfParserBase.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Wmf/WmfObjects.cpp
+    ${DESKTOP_ROOT}/raster/Metafile/Wmf/WmfPlayer.cpp
+
+    ${DESKTOP_ROOT}/common/File.cpp
+    ${DESKTOP_ROOT}/common/Base64.cpp
+    ${DESKTOP_ROOT}/common/StringExt.cpp
+    ${DESKTOP_ROOT}/common/StringBuilder.cpp
+    ${DESKTOP_ROOT}/xml/src/xmlwriter.cpp
+
+    ${DESKTOP_ROOT}/fontengine/TextHyphen.cpp
+
+    ${CORE_ROOT}/Common/3dParty/hyphen/js/src/hyphen.cpp
+)
+
+set_source_files_properties(${SOURCES} PROPERTIES GENERATED TRUE)
+
+set_source_files_properties(
+    # sfnt.c includes ttcmap.c, which uses try/catch (freetype.patch)
+    ${FREETYPE_SOURCES_DIR}/src/sfnt/sfnt.c
+    PROPERTIES LANGUAGE CXX
+)
+
+# -------------------------------------------------
+# Executable (WASM module)
+# -------------------------------------------------
+add_executable(${PROJECT_NAME} ${SOURCES})
+
+# -------------------------------------------------
+# Include paths
+# -------------------------------------------------
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${FREETYPE_SOURCES_DIR}/include
+    ${FREETYPE_SOURCES_DIR}/include/freetype
+    ${FREETYPE_SOURCES_DIR}/include/freetype/internal
+    ${DESKTOP_ROOT}/graphics/pro/js/wasm/src/lib
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}/brotli/c/include
+    ${EO_CORE_3RD_PARTY_INSTALL_DIR}
+    ${CORE_ROOT}/OfficeUtils/src
+    ${ZLIBNG_WASM_INCDIR}
+    ${ZLIBNG_WASM_INCDIR}/minizip
+    ${DESKTOP_ROOT}/agg-2.4/include
+)
+
+# -------------------------------------------------
+# Link directories
+# -------------------------------------------------
+
+target_link_directories(${PROJECT_NAME} PRIVATE
+    ${ZLIBNG_WASM_LIBDIR}
+)
+
+# -------------------------------------------------
+# Static libs
+# -------------------------------------------------
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    minizip   # minizip-ng
+    z         # libz-ng
+    jpeg      # libjpeg-turbo
+    png       # libpng
+    tiff      # libtiff
+    webp      # libwebp
+    webpdemux
+    hyphen
+    harfbuzz
+)
+
+# -------------------------------------------------
+# Defines
+# -------------------------------------------------
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+__linux__ _LINUX UNIX _QT
+NDEBUG _LIB _CRT_SECURE_NO_WARNINGS
+FT2_BUILD_LIBRARY HAVE_FREETYPE FT_CONFIG_OPTION_SYSTEM_ZLIB
+GRAPHICS_NO_USE_DYNAMIC_LIBRARY
+HYPHEN_ENGINE_DISABLE_FILESYSTEM
+METAFILE_DISABLE_FILESYSTEM
+HAVE_UNISTD_H HAVE_FCNTL_H _ARM_ALIGN_
+METAFILE_SUPPORT_WMF_EMF
+CXIMAGE_DISABLE_SUPPORT_MNG CXIMAGE_DISABLE_SUPPORT_ADDITIONS
+_tcsnicmp=strncmp _lseek=lseek _getcwd=getcwd
+NO_CONSOLE_IO IMAGE_CHECKER_DISABLE_XML
+FT_CONFIG_OPTION_USE_BROTLI
+BUILDING_WASM_MODULE
+)
+
+# -------------------------------------------------
+# Compile flags
+# -------------------------------------------------
+target_compile_options(${PROJECT_NAME} PRIVATE
+-O3
+-fexceptions
+-Wno-unused-command-line-argument
+-Wno-register
+)
+
+# -------------------------------------------------
+# Exported functions
+# -------------------------------------------------
+set(EXPORTED_FUNCS
+    _malloc
+    _free
+    _ASC_FT_Malloc
+    _ASC_FT_Free
+    _ASC_FT_Init
+    _ASC_FT_Done_FreeType
+    _ASC_FT_Set_TrueType_HintProp
+    _ASC_FT_Open_Face
+    _ASC_FT_Done_Face
+    _ASC_FT_SetCMapForCharCode
+    _ASC_FT_GetFaceInfo
+    _ASC_FT_GetFaceMaxAdvanceX
+    _ASC_FT_GetKerningX
+    _ASC_FT_Set_Transform
+    _ASC_FT_Set_Char_Size
+    _ASC_FT_Load_Glyph
+    _ASC_FT_Glyph_Get_CBox
+    _ASC_FT_Get_Glyph_Measure_Params
+    _ASC_FT_Get_Glyph_Render_Params
+    _ASC_FT_Get_Glyph_Render_Buffer
+    _ASC_FT_Get_Glyph_Color_Render
+    _ASC_HB_LanguageFromString
+    _ASC_HB_ShapeText
+    _ASC_HB_FontFree
+    _hyphenCreateApplication
+    _hyphenDestroyApplication
+    _hyphenLoadDictionary
+    _hyphenCheckDictionary
+    _hyphenWord
+    _Zlib_Malloc
+    _Zlib_Free
+    _Zlib_Create
+    _Zlib_Open
+    _Zlib_Close
+    _Zlib_AddFile
+    _Zlib_RemoveFile
+    _Zlib_GetPaths
+    _Zlib_GetFile
+    _Zlib_Save
+    _Raster_DecodeFile
+    _Raster_GetDecodedBuffer
+    _Raster_GetHeight
+    _Raster_GetWidth
+    _Raster_GetStride
+    _Raster_Destroy
+    _Raster_EncodeImageData
+    _Raster_Encode
+    _Raster_GetEncodedBuffer
+    _Raster_GetEncodedSize
+    _Raster_DestroyEncodedData
+    _Image_GetFormat
+)
+
+#string(REPLACE ";" "," EXPORTED_FUNCS_STR "${EXPORTED_FUNCS}")
+list(JOIN EXPORTED_FUNCS "," EXPORTED_FUNCS_STR)
+# -------------------------------------------------
+# Linker flags (Emscripten)
+# -------------------------------------------------
+target_link_options(${PROJECT_NAME} PRIVATE
+-sALLOW_MEMORY_GROWTH=1
+-sFILESYSTEM=0
+-sENVIRONMENT=web
+-sLLD_REPORT_UNDEFINED
+-sWASM=1
+-sASSERTIONS=0
+-sNO_DISABLE_EXCEPTION_CATCHING
+-fexceptions
+-sEXPORTED_FUNCTIONS=[${EXPORTED_FUNCS_STR}]
+-sEXPORTED_RUNTIME_METHODS=HEAP8,HEAPU8,HEAP32,STACK_SIZE,noExitRuntime,print,printErr
+-sSTACK_SIZE=10MB
+-sLEGACY_VM_SUPPORT=1
+"SHELL:--pre-js ${CORE_ROOT}/Common/js/string_utf8.js"
+"SHELL:--pre-js ${CORE_ROOT}/Common/js/desktop_fetch_new.js"
+)
+
+# -------------------------------------------------
+# Output
+# -------------------------------------------------
+set_target_properties(${PROJECT_NAME} PROPERTIES
+RUNTIME_OUTPUT_DIRECTORY ${EO_CORE_OUTPUT_DIR}/libfont/engine
+SUFFIX ".js"
+)
+
+# Create final .js for Wasm
+inject_script(
+    ${PROJECT_NAME}
+    "${CMAKE_CURRENT_SOURCE_DIR}/engine/module_js.js"
+    "${EO_CORE_OUTPUT_DIR}/libfont/engine/${PROJECT_NAME}.js"
+    MODE POST_BUILD
+    REPLACEMENTS
+        "{{{ MODULE }}}"  "${EO_CORE_OUTPUT_DIR}/libfont/engine/${PROJECT_NAME}.js"
+)
+
+add_custom_target(${PROJECT_NAME}_copy_extra_files ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/module.js"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/../engine.js"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/engine/module_native.js"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/fonts_native.js"
+    COMMENT "Copying extra files to output"
+    VERBATIM
+)
+
+declare_victory( ${PROJECT_NAME} )
