@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialogs_edit_forbidden_symbols">ಈ ಚಿಹ್ನೆಗಳನ್ನು ಬಳಸಬೇಡಿ\u0020</string>
+    <string name="dialogs_edit_forbidden_name">ಅಮಾನ್ಯ ಹೆಸರು</string>
+    <string name="chooser_email_client">ಇಮೇಲ್ ಆ್ಯಪ್ ಆರಿಸಿ…</string>
+    <string name="about_feedback">ಪ್ರತಿಕ್ರಿಯೆ ಮತ್ತು ಬೆಂಬಲ</string>
+    <string name="text_hint_required">ಅಗತ್ಯ</string>
+    <string name="help_and_feedback_title">ಸಹಾಯ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ</string>
+    <string name="help_and_feedback_help_center">ಸಹಾಯ ಕೇಂದ್ರ</string>
+    <string name="export_send_copy">ಪ್ರತಿ ಕಳುಹಿಸಿ</string>
+    <string name="common_accept">ಸ್ವೀಕರಿಸಿ</string>
+    <string name="common_cancel">ರದ್ದುಮಾಡಿ</string>
+    <string name="common_next">ಮುಂದಿನದು</string>
+    <string name="common_previous">ಹಿಂದಿನದು</string>
+    <string name="common_done">ಮುಗಿದಿದೆ</string>
+    <string name="common_ok">ಸರಿ</string>
+    <plurals name="days">
+        <item quantity="one">ದಿನ</item>
+        <item quantity="other">ದಿನಗಳು</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">ಗಂಟೆ</item>
+        <item quantity="other">ಗಂಟೆಗಳು</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">ತಿಂಗಳು</item>
+        <item quantity="other">ತಿಂಗಳುಗಳು</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">ವರ್ಷ</item>
+        <item quantity="other">ವರ್ಷಗಳು</item>
+    </plurals>
+    <string name="settings_fonts_title">ಅಕ್ಷರಶೈಲಿಗಳು</string>
+    <string name="settings_view">ನೋಟ</string>
+</resources>

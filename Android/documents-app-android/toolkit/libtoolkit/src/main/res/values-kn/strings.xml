@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_members_me_and_title">ನಾನು ಮತ್ತು %s</string>
+    <string name="access_members_me_users_groups_title">ನಾನು, %1$s ಮತ್ತು %2$s</string>
+    <string name="access_members_me_subtitle">(ನಾನು)</string>
+    <plurals name="access_members_users_title">
+        <item quantity="one">%d ಬಳಕೆದಾರ</item>
+        <item quantity="other">%d ಬಳಕೆದಾರರು</item>
+    </plurals>
+    <plurals name="access_members_groups_title">
+        <item quantity="one">%d ಗುಂಪು</item>
+        <item quantity="other">%d ಗುಂಪುಗಳು</item>
+    </plurals>
+    <string name="crash_log_title">ಆ್ಯಪ್ ಅನಿರೀಕ್ಷಿತವಾಗಿ ನಿಂತುಹೋಯಿತು</string>
+    <string name="crash_log_message">ಏನಾಯಿತು ಎಂಬ ವರದಿಯನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ. ಸಮಸ್ಯೆ ಸರಿಪಡಿಸಲು ಅದನ್ನು ಕಳುಹಿಸಬೇಕೆ? ಕಳುಹಿಸುವ ಆ್ಯಪ್ ಆರಿಸಬಹುದು ಮತ್ತು ವರದಿಯಲ್ಲಿ ಏನಿದೆ ಎಂದು ನೋಡಬಹುದು.</string>
+    <string name="crash_log_send">ವರದಿ ಕಳುಹಿಸಿ</string>
+    <string name="crash_log_discard">ಅಳಿಸಿ</string>
+    <string name="crash_log_later">ನಂತರ</string>
+    <string name="crash_log_subject">ದೋಷ ವರದಿ</string>
+</resources>
