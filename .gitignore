@@ -1,0 +1,31 @@
+# Applies to every folder below, except inside submodules, which have their own.
+# Android/, Nudi-Kacheri-Suite/ and Nudi-Kacheri-Suite/Web/ add their own build folders.
+
+# Dependencies and caches
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Cloudflare upload tool: local cache and account details
+.wrangler/
+
+# Secrets and signing keys
+.env
+.env.*
+!.env.example
+.dev.vars
+*.jks
+*.keystore
+local.properties
+
+# Personal settings, editors and the system
+.claude/settings.local.json
+.vs/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
