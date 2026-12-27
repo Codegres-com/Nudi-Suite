@@ -50,8 +50,8 @@
             style="@style/Widget.Common.BottomNavigationView"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:itemPaddingBottom="12dp"
-            app:itemPaddingTop="12dp"
+            app:itemPaddingBottom="6dp"
+            app:itemPaddingTop="8dp"
             app:labelVisibilityMode="labeled"
             app:layout_behavior="app.editors.manager.ui.views.behaviors.BottomNavigationBehavior"
             app:menu="@menu/bottom_navigation" />

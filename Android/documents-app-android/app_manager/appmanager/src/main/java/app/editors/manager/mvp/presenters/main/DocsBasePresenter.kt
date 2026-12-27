@@ -1860,6 +1860,7 @@ abstract class DocsBasePresenter<V : DocsBaseView, FP : BaseFileProvider> : MvpP
                     title = title
                 ).subscribe({ file ->
                     viewState.onDialogClose()
+                    onFileCreated(file)
                     openFile(file, EditType.Edit(false), true)
                 }, {
                     fetchError(it)
@@ -1867,6 +1868,9 @@ abstract class DocsBasePresenter<V : DocsBaseView, FP : BaseFileProvider> : MvpP
             )
         }
     }
+
+    /** A new file, before the editor opens it. */
+    protected open fun onFileCreated(file: CloudFile) = Unit
 
     protected open suspend fun addToRecent(cloudFile: CloudFile) = withContext(Dispatchers.IO) {
         recentDataSource.insertOrUpdate(cloudFileToRecent(cloudFile))

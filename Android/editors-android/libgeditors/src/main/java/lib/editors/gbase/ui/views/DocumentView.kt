@@ -32,6 +32,7 @@ import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.OverScroller
 import android.view.accessibility.AccessibilityManager
+import lib.editors.gbase.ui.keyboard.SoftKeyboard
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -228,6 +229,9 @@ class DocumentView @JvmOverloads constructor(
     private var detailJob: Job? = null
 
     private var editorState: EditorState? = null
+
+    /** Whether typing has a place: a cursor, a selection or a shape. */
+    val hasTextPlace get() = editorState?.run { cursor != null || selection.isNotEmpty() || drawings.isNotEmpty() } == true
     private var cursorShown = true
     private var selecting = false
 
@@ -439,7 +443,7 @@ class DocumentView @JvmOverloads constructor(
         editorState = state
         if (keyboardWithCursor && !readOnly && editListener != null && (state.cursor != null) != (previousCursor != null)) {
             if (state.cursor != null) showKeyboard()
-            else context.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(windowToken, 0)
+            else SoftKeyboard.hide(this)
         }
         for (page in state.dirtyPages) {
             if (page !in pageSizes.indices) continue
@@ -462,7 +466,7 @@ class DocumentView @JvmOverloads constructor(
         val hasDrawings = visibleDrawings().any { !it.tracking }
         // A selected picture or shape takes no typing
         if (hasDrawings && state.cursor == null) {
-            context.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(windowToken, 0)
+            SoftKeyboard.hide(this)
         }
         if (menuAfterUpdate && (state.selection.isNotEmpty() || hasDrawings)) {
             showActionMenu(insertion = false)
@@ -1167,7 +1171,7 @@ class DocumentView @JvmOverloads constructor(
             return
         }
         requestFocus()
-        context.getSystemService(InputMethodManager::class.java)?.showSoftInput(this, 0)
+        SoftKeyboard.show(this)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {

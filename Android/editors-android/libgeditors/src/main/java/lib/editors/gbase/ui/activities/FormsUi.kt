@@ -30,6 +30,8 @@ internal class FormsUi(
 
     private val density = context.resources.displayMetrics.density
     private var currentId: String? = null
+    // The form opens with the cursor in its first field: its picker waits until a field is gone to
+    private var opening = true
     private val status = TextView(context).apply {
         textSize = 13f
         setSingleLine()
@@ -48,8 +50,8 @@ internal class FormsUi(
         setBackgroundColor(background.data)
         elevation = 2 * density
         isVisible = false
-        addView(button("‹") { edit { formAction("previous") } }.apply { contentDescription = context.getString(Resources.string.editors_forms_previous) })
-        addView(button("›") { edit { formAction("next") } }.apply { contentDescription = context.getString(Resources.string.editors_forms_next) })
+        addView(button("‹") { go("previous") }.apply { contentDescription = context.getString(Resources.string.editors_forms_previous) })
+        addView(button("›") { go("next") }.apply { contentDescription = context.getString(Resources.string.editors_forms_next) })
         addView(status)
         Accessibility.pane(this, context.getString(Resources.string.editors_forms))
         Accessibility.live(status)
@@ -77,8 +79,19 @@ internal class FormsUi(
         // A field just reached that is filled with a picker
         if (current?.id != currentId) {
             currentId = current?.id
-            if (current != null) choose(current)
+            if (current != null && !opening) choose(current)
         }
+    }
+
+    /** The document was touched. */
+    fun onTouch() {
+        if (opening) currentId = null
+        opening = false
+    }
+
+    private fun go(action: String) {
+        opening = false
+        edit { formAction(action) }
     }
 
     private fun choose(field: FormField) {

@@ -683,7 +683,7 @@
 
     <string name="on_boarding_locally_header">Edit documents locally</string>
     <string name="on_boarding_locally_info">
-        Work with documents offline. Created files can later be uploaded to online portal and then accessed from any other device.
+        Work with documents offline. Your files stay on this device.
     </string>
 
     <string name="on_boarding_collaborate_header">Collaborate with your team</string>

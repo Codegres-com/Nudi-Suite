@@ -285,16 +285,8 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
             return
         }
 
-        if (intent?.extras?.contains("create_type") == true) {
-            viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
-        } else {
-            accountOnline?.let {
-                viewBinding.appBarToolbar.bind()
-                viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_cloud
-            } ?: run {
-                viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
-            }
-        }
+        // The Cloud screen is hidden (bottom_navigation.xml): always start with the files on the phone
+        viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
 
         checkNotification()
     }
@@ -613,7 +605,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
     }
 
     override fun onLogOut() {
-        showOnCloudFragment()
+        viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
         setAppBarStates(false)
         showNavigationButton(false)
     }

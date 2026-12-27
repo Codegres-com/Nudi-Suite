@@ -1,8 +1,6 @@
 package app.editors.manager.ui.fragments.main.settings
 
-import android.app.LocaleManager
 import android.content.Context
-import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +11,7 @@ import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -123,15 +122,13 @@ fun AppSettingsScreenHost(
                 )
             }
             composable(AppSettingsScreen.LocalePicker.route) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    with(App.getApp().appComponent.appLocaleHelper) {
-                        AppLocalePickerScreen(
-                            locales = locales,
-                            current = currentLocale,
-                            onBackListener = navController::popBackStack,
-                            onChangeLocale = ::changeLocale
-                        )
-                    }
+                with(App.getApp().appComponent.appLocaleHelper) {
+                    AppLocalePickerScreen(
+                        locales = locales,
+                        current = currentLocale,
+                        onBackListener = navController::popBackStack,
+                        onChangeLocale = ::changeLocale
+                    )
                 }
             }
             composable(AppSettingsScreen.Fonts.route) {
@@ -265,17 +262,13 @@ private fun AppSettingsScreen(
                     option = settingsState.dictionaries.size.toString()
                 )
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                with(LocalContext.current.getSystemService(LocaleManager::class.java)) {
-                    val currentAppLocale = applicationLocales.get(0) ?: systemLocales.get(0)
-                    AppArrowItem(
-                        title = R.string.settings_language,
-                        option = currentAppLocale.displayLanguage.capitalize(currentAppLocale),
-                        dividerVisible = false,
-                        onClick = onLocaleClick
-                    )
-                }
-            }
+            val currentAppLocale = LocalConfiguration.current.locales.get(0)
+            AppArrowItem(
+                title = R.string.settings_language,
+                option = currentAppLocale.getDisplayLanguage(currentAppLocale).capitalize(currentAppLocale),
+                dividerVisible = false,
+                onClick = onLocaleClick
+            )
             AppArrowItem(
                 title = R.string.app_settings_color_theme,
                 option = getThemeString(settingsState.themeMode)?.let { stringResource(id = it) },

@@ -599,6 +599,14 @@
     <string name="editors_sdk_section">\u0020-ವಿಭಾಗ\u0020</string>
     <string name="editors_sdk_add_first_slide">ಮೊದಲ ಸ್ಲೈಡ್ ಸೇರಿಸಲು ಸ್ಪರ್ಶಿಸಿ</string>
     <string name="editors_sdk_add_notes">ಟಿಪ್ಪಣಿ ಸೇರಿಸಲು ಸ್ಪರ್ಶಿಸಿ</string>
+    <string name="editors_sdk_slide_title">ಸ್ಲೈಡ್ ಶೀರ್ಷಿಕೆ</string>
+    <string name="editors_sdk_slide_subtitle">ಸ್ಲೈಡ್ ಉಪಶೀರ್ಷಿಕೆ</string>
+    <string name="editors_sdk_slide_text">ಸ್ಲೈಡ್ ಪಠ್ಯ</string>
+    <string name="editors_sdk_slide_number">ಸ್ಲೈಡ್ ಸಂಖ್ಯೆ</string>
+    <string name="editors_sdk_date_time">ದಿನಾಂಕ ಮತ್ತು ಸಮಯ</string>
+    <string name="editors_sdk_table">ಕೋಷ್ಟಕ</string>
+    <string name="editors_sdk_image">ಚಿತ್ರ</string>
+    <string name="editors_sdk_diagram">ರೇಖಾಚಿತ್ರ</string>
     <string name="editors_sdk_your_text_here">ನಿಮ್ಮ ಪಠ್ಯ ಇಲ್ಲಿ</string>
     <string name="editors_sdk_equation">ಸಮೀಕರಣ ಇಲ್ಲಿ ಬರೆಯಿರಿ</string>
     <string name="editors_sdk_choose_item">ಒಂದು ಅಂಶ ಆರಿಸಿ</string>
@@ -866,4 +874,22 @@
     <string name="editors_smartart_group_pyramid">ಪಿರಮಿಡ್</string>
     <string name="editors_smartart_group_picture">ಚಿತ್ರ</string>
     <string name="editors_smartart_group_other">ಇತರೆ</string>
+    <!-- The built-in Kannada keyboard -->
+    <string name="editors_keyboard_kannada">ಕನ್ನಡ ಕೀಲಿಮಣೆ</string>
+    <string name="editors_keyboard_phone">ಫೋನ್‌ನ ಕೀಲಿಮಣೆ</string>
+    <string name="editors_keyboard_space">ಖಾಲಿ ಜಾಗ</string>
+    <string name="editors_keyboard_hide">ಕೀಲಿಮಣೆ ಮರೆಮಾಡಿ</string>
+    <string name="editors_keyboard_enter">ಎಂಟರ್</string>
+    <string name="editors_keyboard_shift">ಶಿಫ್ಟ್</string>
+    <string name="editors_keyboard_backspace">ಹಿಂದಕ್ಕೆ ಅಳಿಸಿ</string>
+    <string name="editors_voice">ಧ್ವನಿ ಟೈಪಿಂಗ್</string>
+    <string name="editors_voice_listening">ಕೇಳುತ್ತಿದೆ…</string>
+    <string name="editors_voice_stop">ನಿಲ್ಲಿಸಿ</string>
+    <string name="editors_voice_place">ಮೊದಲು ಟೈಪ್ ಮಾಡಬೇಕಾದ ಜಾಗವನ್ನು ಒತ್ತಿ</string>
+    <string name="editors_voice_problem_permission">ಧ್ವನಿ ಟೈಪಿಂಗ್‌ಗೆ ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ಬೇಕು</string>
+    <string name="editors_voice_problem_microphone">ಬೇರೆ ಆ್ಯಪ್ ಮೈಕ್ರೊಫೋನ್ ಬಳಸುತ್ತಿದೆ</string>
+    <string name="editors_voice_problem_network">ಧ್ವನಿ ಟೈಪಿಂಗ್ ನಿಂತಿದೆ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="editors_voice_problem_language">ಈ ಭಾಷೆಯ ಧ್ವನಿ ಗ್ರಹಿಕೆ ಲಭ್ಯವಿಲ್ಲ. Google ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="editors_voice_problem_no_service">ಧ್ವನಿ ಟೈಪಿಂಗ್‌ಗೆ Google ಆ್ಯಪ್ ಬೇಕು. ಅದನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="editors_voice_problem_unavailable">ಧ್ವನಿ ಟೈಪಿಂಗ್ ನಿಂತಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಮೈಕ್ರೊಫೋನ್ ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
 </resources>

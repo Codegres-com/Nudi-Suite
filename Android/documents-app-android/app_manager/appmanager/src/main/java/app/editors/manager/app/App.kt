@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Process
 import android.webkit.WebView
+import app.editors.manager.managers.tools.AppLocaleHelper
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import app.documents.core.login.LoginComponent
@@ -100,9 +101,10 @@ class App : Application(), MessengerServiceApp {
     private var _messengerServiceComponent: MessengerServiceComponent? = null
 
     override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(base)
+        val context = AppLocaleHelper.localize(base)
+        super.attachBaseContext(context)
         sApp = this
-        initDagger(base)
+        initDagger(context)
         accountsMigrate()
         needPasscodeToUnlock = appComponent.preference.passcodeLock.enabled
     }
@@ -181,6 +183,7 @@ class App : Application(), MessengerServiceApp {
 
     override fun onCreate() {
         super.onCreate()
+        appComponent.appLocaleHelper.applyDefault()
         AppCompatDelegate.setDefaultNightMode(appComponent.themePreferencesTools.mode)
         LocalBroadcastManager.getInstance(applicationContext)
             .registerReceiver(appComponent.downloadReceiver, appComponent.downloadReceiver.filter)

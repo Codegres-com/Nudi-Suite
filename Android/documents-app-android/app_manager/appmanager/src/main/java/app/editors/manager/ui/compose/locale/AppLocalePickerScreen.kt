@@ -1,7 +1,5 @@
 package app.editors.manager.ui.compose.locale
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -24,7 +22,6 @@ import lib.toolkit.base.managers.utils.capitalize
 import java.util.Locale
 
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 fun AppLocalePickerScreen(
     locales: List<Locale>,
@@ -69,12 +66,10 @@ fun AppLocalePickerScreen(
 @Previews.All
 @Composable
 private fun AppLocalePickerScreenPreview() {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        AppLocalePickerScreen(
-            locales = listOf(Locale.ENGLISH, Locale.FRANCE, Locale.ITALY),
-            current = Locale.ENGLISH,
-            onChangeLocale = { _, _ -> },
-            onBackListener = {},
-        )
-    }
+    AppLocalePickerScreen(
+        locales = listOf(Locale.ENGLISH, Locale.FRANCE, Locale.ITALY),
+        current = Locale.ENGLISH,
+        onChangeLocale = { _, _ -> },
+        onBackListener = {},
+    )
 }

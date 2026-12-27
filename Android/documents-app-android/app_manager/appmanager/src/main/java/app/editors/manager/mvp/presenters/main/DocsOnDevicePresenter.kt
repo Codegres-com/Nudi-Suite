@@ -202,6 +202,9 @@ class DocsOnDevicePresenter : DocsBasePresenter<DocsOnDeviceView, LocalFileProvi
             }
     }
 
+    // Nothing else tells the list about it: it would show only after refreshing
+    override fun onFileCreated(file: CloudFile) = addFile(file)
+
     override fun rename(title: String?) {
         val item = modelExplorerStack.getItemById(itemClicked)
         if (item != null) {

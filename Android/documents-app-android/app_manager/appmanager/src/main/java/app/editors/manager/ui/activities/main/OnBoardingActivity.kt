@@ -30,11 +30,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -83,7 +82,7 @@ private data class OnBoardingData(
 
 private val onBoardingListData: List<OnBoardingData> = listOf(
     OnBoardingData(
-        image = R.drawable.image_on_boarding_screen1,
+        image = Base.drawable.image_nudi_logo,
         header = R.string.on_boarding_welcome_header,
         info = R.string.on_boarding_welcome_info
     ),
@@ -93,20 +92,11 @@ private val onBoardingListData: List<OnBoardingData> = listOf(
         info = R.string.on_boarding_edit_info
     ),
     OnBoardingData(
-        image = R.drawable.image_on_boarding_screen3,
+        image = R.drawable.image_on_boarding_screen1,
         header = R.string.on_boarding_locally_header,
         info = R.string.on_boarding_locally_info
-    ),
-    OnBoardingData(
-        image = R.drawable.image_on_boarding_screen4,
-        header = R.string.on_boarding_collaborate_header,
-        info = R.string.on_boarding_collaborate_info
-    ),
-    OnBoardingData(
-        image = R.drawable.image_on_boarding_screen5,
-        header = R.string.on_boarding_third_party_header,
-        info = R.string.on_boarding_third_party_info
     )
+    // Not those about collaboration and third-party storages: the Cloud screen is hidden
 )
 
 @Composable
@@ -257,7 +247,7 @@ private fun OnBoardingScreen(onClose: () -> Unit) {
 private fun ImageBlock(modifier: Modifier = Modifier, page: Int) {
     Image(
         modifier = modifier,
-        imageVector = ImageVector.vectorResource(onBoardingListData[page].image),
+        painter = painterResource(onBoardingListData[page].image),
         contentDescription = null
     )
 }

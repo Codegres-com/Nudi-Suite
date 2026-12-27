@@ -20,6 +20,7 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.widget.OverScroller
+import lib.editors.gbase.ui.keyboard.SoftKeyboard
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -853,7 +854,12 @@ class SheetView @JvmOverloads constructor(
             return
         }
         requestFocus()
-        context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.showSoftInput(this, 0)
+        SoftKeyboard.show(this)
+    }
+
+    /** Before text comes that isn't typed at once (speech): opens the selected cell, replacing its content. */
+    fun startTyping() {
+        if (!isEditingText) listener?.onTypeText("")
     }
 
     // The keyboard forgets the word it composes: a key ended it in the shape's text

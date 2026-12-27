@@ -57,6 +57,44 @@ function runTimers(budget) {
 	}
 }
 
+// Before most edits sdkjs asks for a lock on what is edited, and until it's answered it ignores
+// typing. Working offline it answers itself on a timer, which here would wait for the next slice
+// (eoEngine.tick): letters typed until then were lost, in presentations all after the first.
+// These answers are run at the end of the command that asked (answerLocks, in getState).
+function markOfflineLocks() {
+	var coApi = AscCommon.CDocsCoApi.prototype;
+	if (coApi.offlineLocksMarked)
+		return;
+	coApi.offlineLocksMarked = true;
+	var askLock = coApi.askLock;
+	coApi.askLock = function () {
+		// The server answers
+		if (this._CoAuthoringApi && this._onlineWork)
+			return askLock.apply(this, arguments);
+		var firstId = nextTimerId;
+		askLock.apply(this, arguments);
+		timers.forEach(function (timer) {
+			if (timer.id >= firstId)
+				timer.answersLock = true;
+		});
+	};
+}
+
+function answerLocks() {
+	for (var i = 0; i < timers.length;) {
+		if (!timers[i].answersLock) {
+			++i;
+			continue;
+		}
+		var timer = timers.splice(i, 1)[0];
+		try {
+			timer.callback.apply(window, timer.args);
+		} catch (e) {
+			console.log("lock: " + e + "\n" + e.stack);
+		}
+	}
+}
+
 // Corners of a drawing's frame on the page, clockwise from the top left
 function drawingFrame(matrix, extX, extY) {
 	var points = [];
@@ -1375,6 +1413,10 @@ function coEditingCommands(engine, api, repaint, repaintOnMessages) {
 	// all of them in green, own ones too
 	var graphics = AscCommon.CNativeGraphics.prototype;
 	function isOthersLock(type) {
+		// Offline all locks are the user's own
+		var coApi = api.CoAuthoringApi;
+		if (type === AscCommon.c_oAscLockTypes.kLockTypeMine && !(coApi && coApi._CoAuthoringApi && coApi._onlineWork))
+			return false;
 		return type !== AscCommon.c_oAscLockTypes.kLockTypeNone && !api.isViewMode &&
 			!(type === AscCommon.c_oAscLockTypes.kLockTypeMine && AscCommon.CollaborativeEditing.Is_Fast());
 	}
@@ -1449,6 +1491,7 @@ function coEditingCommands(engine, api, repaint, repaintOnMessages) {
 		};
 	}
 	sendChangesToServer();
+	markOfflineLocks();
 	co.sendChangesToServer = sendChangesToServer;
 
 	// The document as the server converted it, from the file the app downloaded: loaded as
@@ -1892,7 +1935,28 @@ window["eoStartEngine"] = function () {
 	// Texts sdkjs puts into documents (table of contents, headers, placeholders), by their English text
 	engine["setTranslations"] = function (map) {
 		AscCommon.translateManager.init(map);
+		if (isPresentation)
+			translatePlaceholders();
 	};
+	// The slides were laid out while loading, before the translations came: the texts empty
+	// placeholders show ("Slide title") are made again
+	function translatePlaceholders() {
+		logicDocument.Slides.forEach(function (slide) {
+			var changed = false;
+			slide.cSld.spTree.forEach(function (shape) {
+				if (!shape.isPlaceholder || !shape.isPlaceholder() || !shape.txBody || !shape.txBody.content2 || !shape.recalcInfo)
+					return;
+				shape.txBody.content2 = null;
+				shape.recalcInfo.recalculateContent2 = true;
+				changed = true;
+			});
+			if (changed) {
+				slide.recalcInfo.recalculateSpTree = true;
+				slide.recalculate();
+			}
+		});
+		allPagesChanged();
+	}
 
 	// Graphics object for the next tile; the engine attaches its pixel buffer before drawTile()
 	engine["tile"] = null;
@@ -2079,6 +2143,7 @@ window["eoStartEngine"] = function () {
 
 	// State as JSON; pages to draw again and layout changes are reported once
 	engine["getState"] = function () {
+		answerLocks();
 		updateSelection();
 		var textPr = drawingTextPr();
 		if (textPr) {
@@ -4384,6 +4449,7 @@ function spreadsheetEngine(window, api) {
 	}
 
 	engine["getState"] = function () {
+		answerLocks();
 		updateGeometry();
 		var ws = view();
 		var active = ws.model.selectionRange.activeCell;

@@ -16,6 +16,7 @@ import android.widget.ListPopupWindow
 import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
+import lib.editors.gbase.ui.keyboard.SoftKeyboard
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -263,7 +264,7 @@ internal class SpreadsheetUi(
         if (typed != null) cellText.setText(typed)
         cellText.setSelection(cellText.length())
         sheetView.editingText = pendingText()
-        activity.getSystemService(InputMethodManager::class.java)?.showSoftInput(cellText, 0)
+        SoftKeyboard.show(cellText)
     }
 
     // Functions starting with the name being typed after "=", an operator or "("

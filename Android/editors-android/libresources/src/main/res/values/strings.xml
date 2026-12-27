@@ -636,6 +636,14 @@
     <string name="editors_sdk_section">\u0020-Section\u0020</string>
     <string name="editors_sdk_add_first_slide">Click to add first slide</string>
     <string name="editors_sdk_add_notes">Click to add notes</string>
+    <string name="editors_sdk_slide_title">Slide title</string>
+    <string name="editors_sdk_slide_subtitle">Slide subtitle</string>
+    <string name="editors_sdk_slide_text">Slide text</string>
+    <string name="editors_sdk_slide_number">Slide number</string>
+    <string name="editors_sdk_date_time">Date and time</string>
+    <string name="editors_sdk_table">Table</string>
+    <string name="editors_sdk_image">Image</string>
+    <string name="editors_sdk_diagram">Diagram</string>
     <string name="editors_sdk_your_text_here">Your text here</string>
     <string name="editors_sdk_equation">Type equation here</string>
     <string name="editors_sdk_choose_item">Choose an item</string>
@@ -1066,4 +1074,22 @@
     <string name="editors_smartart_group_picture">Picture</string>
     <string name="editors_smartart_group_other">Other</string>
     <!-- End of the insert pickers. SPDX-SnippetEnd -->
+    <!-- The built-in Kannada keyboard -->
+    <string name="editors_keyboard_kannada">Kannada keyboard</string>
+    <string name="editors_keyboard_phone">Phone\'s keyboard</string>
+    <string name="editors_keyboard_space">Space</string>
+    <string name="editors_keyboard_hide">Hide keyboard</string>
+    <string name="editors_keyboard_enter">Enter</string>
+    <string name="editors_keyboard_shift">Shift</string>
+    <string name="editors_keyboard_backspace">Backspace</string>
+    <string name="editors_voice">Voice typing</string>
+    <string name="editors_voice_listening">Listening…</string>
+    <string name="editors_voice_stop">Stop</string>
+    <string name="editors_voice_place">First tap the place where you want to type</string>
+    <string name="editors_voice_problem_permission">Microphone permission is needed for voice typing</string>
+    <string name="editors_voice_problem_microphone">Another app is using the microphone</string>
+    <string name="editors_voice_problem_network">Voice typing stopped. Check your internet connection.</string>
+    <string name="editors_voice_problem_language">Speech recognition for this language is not available. Update the Google app and try again.</string>
+    <string name="editors_voice_problem_no_service">Voice typing needs the Google app. Install or enable it and try again.</string>
+    <string name="editors_voice_problem_unavailable">Voice typing stopped. Tap the microphone to try again.</string>
 </resources>

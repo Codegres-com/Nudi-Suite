@@ -51,4 +51,16 @@ t.run("replacing", function () {
 	t.eq("undone in one step", context().text.indexOf("Hallo !aus"), 0);
 	t.eq("the next paragraph untouched", documentText().split("\n")[1], "Zweite Zeile");
 });
+t.run("typing letter by letter", function () {
+	eoEngine.keyDown(35, false, true); // Ctrl+End
+	eoEngine.keyDown(13, false, false);
+	// Each letter in its own command with its state, as the apps type; the lock sdkjs asks for at
+	// the first one must not keep out the others
+	var word = "\u0C95\u0CCD\u0CB7\u0CC7\u0CA4\u0CCD\u0CB0";
+	for (var i = 0; i < word.length; ++i) {
+		eoEngine.commitText(word[i]);
+		t.state();
+	}
+	t.eq("the whole word", context().text, word);
+});
 t.done();

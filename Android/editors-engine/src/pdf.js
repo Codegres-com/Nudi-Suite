@@ -847,6 +847,7 @@ function pdfEngine(api) {
 
 	var shownAnnot = null;
 	engine["getState"] = function () {
+		answerLocks();
 		storePendingTextBoxes();
 		// The cursor, as the viewer places it when it paints (see stopPainting), in text laid
 		// out as when it is drawn

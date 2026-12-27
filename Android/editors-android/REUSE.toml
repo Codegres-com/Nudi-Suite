@@ -127,6 +127,7 @@ path = [
     "libresources/src/main/res/drawable/ic_editor_link.xml",
     "libresources/src/main/res/drawable/ic_editor_lock_open.xml",
     "libresources/src/main/res/drawable/ic_editor_lock.xml",
+    "libresources/src/main/res/drawable/ic_editor_mic.xml",
     "libresources/src/main/res/drawable/ic_editor_more.xml",
     "libresources/src/main/res/drawable/ic_editor_outline.xml",
     "libresources/src/main/res/drawable/ic_editor_pages.xml",
@@ -149,3 +150,9 @@ path = [
 ]
 SPDX-FileCopyrightText = "Google LLC"
 SPDX-License-Identifier = "Apache-2.0"
+
+# The letter ka of the font Lohit Kannada (core-fonts/lohit-kannada)
+[[annotations]]
+path = ["libresources/src/main/res/drawable/ic_editor_kannada.xml"]
+SPDX-FileCopyrightText = "Red Hat, Inc."
+SPDX-License-Identifier = "OFL-1.1"

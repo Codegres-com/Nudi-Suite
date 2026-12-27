@@ -110,6 +110,16 @@ interface EditorDocument : PagedDocument {
 
     fun enterText(text: String): EditorState = command("eoEngine.enterText(${JSONObject.quote(text)})")
 
+    /** The characters before and after the cursor (or selection) in its paragraph; null if the editor can't tell. */
+    fun charactersAround(): Pair<Char?, Char?>? {
+        val context = execute("eoEngine.getTextContext ? eoEngine.getTextContext() : 'null'")
+        if (context == "null") return null
+        return JSONObject(context).run {
+            val text = getString("text")
+            text.getOrNull(getInt("start") - 1) to text.getOrNull(getInt("end"))
+        }
+    }
+
     /** Text from the keyboard: replaces the text being composed, if any. */
     fun commitText(text: String): EditorState = command("eoEngine.commitText(${JSONObject.quote(text)})")
 

@@ -143,7 +143,7 @@ private fun MainScreen(
                         ) {
                             VerticalSpacer(height = 40.dp)
                             Image(
-                                painter = painterResource(id = lib.toolkit.base.R.drawable.image_eurooffice_logo),
+                                painter = painterResource(id = lib.toolkit.base.R.drawable.image_nudi_logo),
                                 contentDescription = null,
                                 modifier = Modifier.clickable(
                                     interactionSource = remember { MutableInteractionSource() },

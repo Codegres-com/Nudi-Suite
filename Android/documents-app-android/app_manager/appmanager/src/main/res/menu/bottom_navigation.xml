@@ -8,7 +8,8 @@
     <item
         android:id="@+id/menu_item_cloud"
         android:icon="@drawable/ic_navigation_clouds"
-        android:title="@string/fragment_clouds_title" />
+        android:title="@string/fragment_clouds_title"
+        android:visible="false" />
     <item
         android:id="@+id/menu_item_on_device"
         android:icon="@drawable/ic_navigation_on_device"

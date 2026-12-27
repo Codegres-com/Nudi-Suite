@@ -14,6 +14,7 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import lib.editors.gbase.ui.keyboard.SoftKeyboard
 import androidx.core.view.isVisible
 import lib.editors.base.engine.SearchState
 import lib.editors.gbase.R
@@ -69,12 +70,12 @@ internal class SearchBar(private val context: Context, private val target: Targe
         view.isVisible = true
         findText.requestFocus()
         findText.selectAll()
-        context.getSystemService(InputMethodManager::class.java)?.showSoftInput(findText, 0)
+        SoftKeyboard.show(findText)
     }
 
     fun hide() {
         if (!view.isVisible) return
-        context.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(view.windowToken, 0)
+        SoftKeyboard.hide(view)
         view.isVisible = false
         searched = null
         counter.text = ""

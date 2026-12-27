@@ -19,4 +19,16 @@ t.run("a text box's paragraph", function () {
 	eoEngine.replaceText(0, 3, "Three");
 	t.eq("replaced", context().text, "Three two");
 });
+t.run("typing letter by letter", function () {
+	eoEngine.gotoSlide(1);
+	eoEngine.insertTextBox(1, 40, 20);
+	// Each letter in its own command with its state, as the apps type; the lock sdkjs asks for at
+	// the first one must not keep out the others
+	var word = "\u0C95\u0CCD\u0CB7\u0CC7\u0CA4\u0CCD\u0CB0";
+	for (var i = 0; i < word.length; ++i) {
+		eoEngine.commitText(word[i]);
+		t.state();
+	}
+	t.eq("the whole word", context().text, word);
+});
 t.done();

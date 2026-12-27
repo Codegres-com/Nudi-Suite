@@ -12,6 +12,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.KeyboardShortcutGroup
 import android.view.KeyboardShortcutInfo
 import android.view.Menu
@@ -28,6 +29,9 @@ import android.widget.TextView
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.view.ViewGroup
+import lib.editors.gbase.ui.keyboard.SoftKeyboard
+import lib.editors.gbase.ui.voice.VoiceInput
+import lib.editors.gbase.ui.voice.VoiceTyping
 import androidx.activity.OnBackPressedCallback
 import android.widget.Toast
 import androidx.activity.addCallback
@@ -103,7 +107,7 @@ import java.io.File
  * going to the background save). The result then reports the document as modified, and the
  * app uploads it if it comes from a server.
  */
-abstract class BaseEditorActivity : AppCompatActivity() {
+abstract class BaseEditorActivity : AppCompatActivity(), SoftKeyboard.Host {
 
     protected abstract val editorsType: EditorsType
 
@@ -145,6 +149,9 @@ abstract class BaseEditorActivity : AppCompatActivity() {
     private var pictureFill: ((name: String, width: Int, height: Int) -> Unit)? = null
     private var slidesUi: SlidesUi? = null
     private lateinit var linkBar: View
+    final override var softKeyboard: SoftKeyboard? = null
+        private set
+    private var voice: VoiceInput? = null
     private val isSpreadsheet get() = editorsType == EditorsType.CELLS
 
     // The document the app passed, and the format edits are saved in (its extension)
@@ -190,8 +197,29 @@ abstract class BaseEditorActivity : AppCompatActivity() {
         }
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        softKeyboard?.onTouch(event)
+        return super.dispatchTouchEvent(event)
+    }
+
+    // The microphone is off as soon as something else is in front: a dialog, a menu, another app
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) stopListening()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        stopListening()
+    }
+
+    private fun stopListening() {
+        voice?.cancel()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        voice?.destroy()
         stopCoEditing()
         val documents = listOfNotNull(document, drawingDocument)
         document = null
@@ -217,12 +245,39 @@ abstract class BaseEditorActivity : AppCompatActivity() {
         val root = findViewById<ViewGroup>(R.id.editorRoot)
         root.addView(linkBar, root.indexOfChild(findViewById(R.id.editorToolbar)))
 
+        // The Kannada keyboard, below the toolbar, and the button that changes to it and back
+        val keyboard = SoftKeyboard(this, root)
+        softKeyboard = keyboard
+        val keyboardTool = findViewById<View>(R.id.toolKannada)
+        keyboardTool.isSelected = keyboard.isKannada
+        keyboard.onChanged = { keyboardTool.isSelected = keyboard.isKannada }
+        Accessibility.toggle(keyboardTool)
+        keyboardTool.setOnClickListener { keyboard.setKannada(!keyboard.isKannada) }
+        // A document has a cursor from the start; on slides and in PDFs a text is tapped first
+        keyboard.defaultPlace = { if (isSpreadsheet) findViewById<SheetView>(R.id.sheetView) else documentView }
+
+        // Voice typing, with its bar above the keyboard
+        val voice = VoiceInput(this, root, keyboard) {
+            withContext(EditorEngine.dispatcher) { runCatching { document?.charactersAround() }.getOrNull() }
+        }
+        this.voice = voice
+        val voiceTool = findViewById<View>(R.id.toolVoice)
+        keyboard.voiceButton = voiceTool
+        voice.onChanged = { voiceTool.isSelected = voice.isListening }
+        Accessibility.toggle(voiceTool)
+        voiceTool.setOnClickListener {
+            if (voice.isListening) voice.stop()
+            else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) voice.start()
+            else microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
+
         // Room for the system bars and the keyboard (the toolbar stays above it). The window
         // is laid out edge to edge, so the keyboard's size arrives as insets.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.editorRoot)) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
+            softKeyboard?.onPhoneKeyboard(insets.isVisible(WindowInsetsCompat.Type.ime()))
             WindowInsetsCompat.CONSUMED
         }
     }
@@ -667,6 +722,7 @@ abstract class BaseEditorActivity : AppCompatActivity() {
     // handled by the document and sheet views.
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        softKeyboard?.forget()
         if (event.action == KeyEvent.ACTION_DOWN && shortcut(event)) return true
         return super.dispatchKeyEvent(event)
     }
@@ -897,8 +953,10 @@ abstract class BaseEditorActivity : AppCompatActivity() {
     // Editing: input goes to the engine in order, its state comes back to the view
 
     private val editListener = object : DocumentView.EditListener {
-        override fun onTouch(action: TouchAction, page: Int, xMm: Double, yMm: Double, clickCount: Int, addToSelection: Boolean, extend: Boolean) =
+        override fun onTouch(action: TouchAction, page: Int, xMm: Double, yMm: Double, clickCount: Int, addToSelection: Boolean, extend: Boolean) {
+            formsUi?.onTouch()
             edit { touch(action, page, xMm, yMm, clickCount, addToSelection, extend) }
+        }
 
         override fun onKey(keyCode: Int, shift: Boolean, ctrl: Boolean) = edit { keyDown(keyCode, shift, ctrl) }
 
@@ -1372,6 +1430,10 @@ abstract class BaseEditorActivity : AppCompatActivity() {
     // The app declares the camera permission: the camera app is only started for it once granted
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) takePhoto() else toast(getString(Resources.string.editors_camera_denied))
+    }
+
+    private val microphonePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) voice?.start() else voice?.explain(VoiceTyping.Problem.PERMISSION)
     }
 
     private fun takePhoto() {
@@ -1912,6 +1974,7 @@ abstract class BaseEditorActivity : AppCompatActivity() {
 
     /** Leaves the editor, saving the edits first; asks what to do if that doesn't work. */
     private fun leave() {
+        stopListening()
         // Co-editing: the Document Server saves into the integration when everybody left; the
         // last changes go to it first (sdkjs sends them a second or two after the last one)
         if (coEditingUi != null) {
