@@ -1,10 +1,14 @@
 /** Kannada typing in the editor: takes the key before the editor sees it and gives it the Kannada text. */
 import { t } from "../i18n";
-import { type Layout, NUDI, PHONETIC, TypingSession } from "./engine";
+import { isFormulaPart, type Layout, NUDI, PHONETIC, TypingSession } from "./engine";
 
 type Mode = Layout | "off";
+type CellEditor = { isOpened: boolean; cursorPos: number; sAutoComplete: string | null; options: { fragments: unknown } };
 type EditorWindow = Window & typeof globalThis & {
-  Asc: { editor: { pluginMethod_InputText(text: string, replace?: string): void } };
+  Asc: { editor: { wb?: { cellEditor?: CellEditor } } };
+  AscFonts: { FontPickerByCharacter: { checkText(text: string, owner: object, done: () => void): void } };
+  AscCommonExcel: { getFragmentsText(fragments: unknown): string };
+  AscCommon: { g_inputContext: { emulateKeyDownApi(key: number): void; addText(text: string): void; keyPressInput: string } };
 };
 
 const NAMES: Record<Mode, string> = {
@@ -48,6 +52,12 @@ function setMode(next: Mode) {
 const isTextBox = (el: Element) =>
   el.matches("textarea, input#search-bar-text, #search-adv-text input, #search-adv-replace-text input");
 
+/** In a formula, outside "…": names of functions and cells are in English. */
+function inFormula(win: EditorWindow) {
+  const cell = win.Asc.editor.wb?.cellEditor;
+  return !!cell?.isOpened && isFormulaPart(win.AscCommonExcel.getFragmentsText(cell.options.fragments).slice(0, cell.cursorPos));
+}
+
 function onKey(event: KeyboardEvent, win: EditorWindow) {
   if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === "KeyK") {
     event.preventDefault();
@@ -57,17 +67,34 @@ function onKey(event: KeyboardEvent, win: EditorWindow) {
   }
   if (["Shift", "CapsLock"].includes(event.key)) return;
   const target = event.target as HTMLElement;
-  const inDocument = target.id === "area_id";
+  const inFormulaBar = target.id === "ce-scroll-content";
+  const inDocument = target.id === "area_id" || inFormulaBar;
   if (mode === "off" || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || !(inDocument || isTextBox(target)))
     return session.reset();
+  if (inDocument && inFormula(win)) return session.reset();
   if (event.key === "Backspace") return session.backspace();
   const change = event.key.length === 1 ? session.key(event.key) : null;
   if (!change) return session.reset();
 
   event.preventDefault();
   event.stopImmediatePropagation();
+  if (!change.back && !change.text) return;
+  if (inFormulaBar) {
+    // An editable box: the cell follows what is put in it
+    const selection = win.getSelection()!;
+    const { focusNode: node, focusOffset: end } = selection;
+    if (change.back && node && end >= change.back) selection.setBaseAndExtent(node, end - change.back, node, end);
+    win.document.execCommand(change.text ? "insertText" : "delete", false, change.text);
+    return;
+  }
   if (inDocument) {
-    if (change.back || change.text) win.Asc.editor.pluginMethod_InputText(change.text, "x".repeat(change.back));
+    // As the SDK's InputText does, which the PDF editor does not offer
+    const input = win.AscCommon.g_inputContext;
+    // A cell completed from its column has the added part selected: the first Backspace only takes that away
+    const completed = win.Asc.editor.wb?.cellEditor?.sAutoComplete ? 1 : 0;
+    for (let i = change.back && -completed; i < change.back; i++) input.emulateKeyDownApi(8);
+    if (change.text) input.addText(change.text);
+    input.keyPressInput = "";
     return;
   }
   const box = target as HTMLInputElement | HTMLTextAreaElement;
@@ -133,6 +160,9 @@ export function addTyping(frame: Window) {
     session.reset();
     panel().hidden = true;
   }, true);
+
+  // The formula bar loses the caret if the Kannada font arrives after the first letter
+  if (win.Asc.editor.wb?.cellEditor) win.AscFonts.FontPickerByCharacter.checkText("ಕ", {}, () => {});
 
   const doc = win.document;
   const button = doc.createElement("button");

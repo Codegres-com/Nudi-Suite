@@ -47,9 +47,9 @@ function offline(): Plugin {
       const files = readdirSync(out, { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isFile())
         .map((entry) => join(entry.parentPath, entry.name).slice(join(out).length).replaceAll("\\", "/"))
-        // Not the server's own files, nor what a Kannada Word document doesn't need: editors that are
-        // not offered yet, menus in other languages, the macro code editor
-        .filter((path) => !/^\/(_headers|sw\.js|offline\.json)$|^\/editor\/sdkjs\/(cell|slide|visio|pdf)\/|\/locale\/(?!en\.|kn\.)|\/vendor\/monaco\//.test(path))
+        // Not the server's own files, nor what editing in Kannada doesn't need: the diagram editor,
+        // menus in other languages, the macro code editor
+        .filter((path) => !/^\/(_headers|sw\.js|offline\.json)$|^\/editor\/sdkjs\/visio\/|\/locale\/(?!en\.|kn\.)|\/vendor\/monaco\//.test(path))
         .sort()
         .map((path) => {
           const data = readFileSync(join(out, path));

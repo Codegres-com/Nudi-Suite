@@ -11,7 +11,13 @@ type PickerWindow = Window & {
   showOpenFilePicker?: (options: object) => Promise<FileSystemFileHandle[]>;
 };
 
-const WORD_FILES = [".docx", ".doc", ".odt", ".rtf", ".txt"];
+const FILES = {
+  Word: [".docx", ".doc", ".odt", ".rtf", ".txt"],
+  Excel: [".xlsx", ".xls", ".ods", ".csv"],
+  PowerPoint: [".pptx", ".ppt", ".odp"],
+  PDF: [".pdf"],
+};
+const ALL_FILES = Object.values(FILES).flat();
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 translatePage();
@@ -43,24 +49,26 @@ async function start(open: () => Promise<unknown>) {
 }
 
 function openFile(file: File, handle?: FileSystemFileHandle) {
-  const known = WORD_FILES.some((ext) => file.name.toLowerCase().endsWith(ext));
-  if (!known) return showError(`${t("Only Word documents can be opened for now", "ಸದ್ಯಕ್ಕೆ Word ದಾಖಲೆಗಳನ್ನು ಮಾತ್ರ ತೆರೆಯಬಹುದು")} (${WORD_FILES.join(", ")}).`);
+  const known = ALL_FILES.some((ext) => file.name.toLowerCase().endsWith(ext));
+  if (!known) return showError(`${t("Only these kinds of files can be opened", "ಈ ಬಗೆಯ ಕಡತಗಳನ್ನು ಮಾತ್ರ ತೆರೆಯಬಹುದು")}: ${ALL_FILES.join(", ")}`);
   // With a signal the file is converted before the editor opens, so a damaged one fails here
   void start(() => server.open(file, { handle, signal: new AbortController().signal }));
 }
 
-$("new").onclick = () => void start(() => server.openNew("docx"));
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-new]"))
+  button.onclick = () => void start(() => server.openNew(button.dataset.new));
 
 $("open").onclick = async () => {
   const picker = (window as PickerWindow).showOpenFilePicker;
   if (!picker) return $("file").click();
   try {
-    const [handle] = await picker({ types: [{ description: "Word", accept: { "application/octet-stream": WORD_FILES } }] });
+    const [handle] = await picker({ types: [{ description: t("Documents", "ದಾಖಲೆಗಳು"), accept: { "application/octet-stream": ALL_FILES } }] });
     if (handle) openFile(await handle.getFile(), handle);
   } catch (error) {
     if ((error as Error).name !== "AbortError") throw error;
   }
 };
+$<HTMLInputElement>("file").accept = ALL_FILES.join();
 $<HTMLInputElement>("file").onchange = (event) => {
   const file = (event.target as HTMLInputElement).files?.[0];
   if (file) openFile(file);

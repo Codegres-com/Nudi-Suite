@@ -42,6 +42,13 @@ import {
 } from "./versions";
 import { extensionOf, fileVersion, localLocation, withExtension, type DocumentLocation, type SaveRequest, type SaveResult } from "./save";
 
+const newTitle = (type: DocumentType) => ({
+  [DocumentType.Word]: t("New document", "ಹೊಸ ದಾಖಲೆ"),
+  [DocumentType.Cell]: t("New spreadsheet", "ಹೊಸ ಸ್ಪ್ರೆಡ್‌ಶೀಟ್"),
+  [DocumentType.Slide]: t("New presentation", "ಹೊಸ ಪ್ರಸ್ತುತಿ"),
+  [DocumentType.Pdf]: t("New PDF", "ಹೊಸ PDF"),
+} as Partial<Record<DocumentType, string>>)[type] ?? t("New document", "ಹೊಸ ದಾಖಲೆ");
+
 const blankDocumentFiles: Partial<Record<DocumentType, string>> = {
   [DocumentType.Word]: "/blank/docx-v1.bin",
   [DocumentType.Cell]: "/blank/xlsx-v1.bin",
@@ -415,7 +422,7 @@ export class EditorServer {
 
     this.switchDocument(randomId(), getPreferredEditorVersion());
     this.fileType = fileType;
-    this.title = `${t("New document", "ಹೊಸ ದಾಖಲೆ")}.${fileType}`;
+    this.title = `${newTitle(documentType)}.${fileType}`;
     this.file = null;
     this.loadPromise = null;
     this.replaceDocumentData({ output: binData, media: {} });
@@ -1277,28 +1284,18 @@ export class EditorServer {
         if (index !== null) this.applyChanges(index, []);
         break;
       }
-      case "getLock":
-        send({
-          type: "getLock",
-          locks: {
-            [String(msg.block)]: {
-              time: +new Date(),
-              user: user?.id,
-              block: msg.block,
-            },
-          },
-        });
-        send({
-          type: "releaseLock",
-          locks: {
-            [String(msg.block)]: {
-              time: +new Date(),
-              user: user?.id,
-              block: msg.block,
-            },
-          },
-        });
+      case "getLock": {
+        // Word names its blocks by id, the other editors describe them ({ guid, ... })
+        const asked = msg.block as unknown;
+        const blocks = (Array.isArray(asked) ? asked : [asked]) as (string | { guid: string })[];
+        const locks = Object.fromEntries(blocks.map((block) => [
+          typeof block === "object" ? block.guid : block,
+          { time: +new Date(), user: user?.id, block },
+        ]));
+        send({ type: "getLock", locks });
+        send({ type: "releaseLock", locks });
         break;
+      }
     }
   }
 

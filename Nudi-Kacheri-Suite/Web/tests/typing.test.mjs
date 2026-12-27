@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { TypingSession } from "../src/typing/engine.ts";
+import { isFormulaPart, TypingSession } from "../src/typing/engine.ts";
 
 /** Types keys the way the editor does; "<" is Backspace. */
 function type(layout, keys) {
@@ -48,3 +48,8 @@ test("Phonetic", () => check("phonetic", {
 test("Phonetic: Backspace continues the letter that is left", () => check("phonetic", {
   "ki<I": "ಕೀ", "ka<": "", "k<a": "ಕ", "nan<na": "ನನನ", "kaa<i": "ಕಿ",
 }));
+
+test("Formulas stay in English, the texts in them do not", () => {
+  for (const before of ["=", "=SUM(", '=IF(A1="ಹೌದು",']) assert.equal(isFormulaPart(before), true, before);
+  for (const before of ["", "ಕನ್ನಡ", "a=b", '=LEN("', '=IF(A1="ಹೌದು","']) assert.equal(isFormulaPart(before), false, before);
+});

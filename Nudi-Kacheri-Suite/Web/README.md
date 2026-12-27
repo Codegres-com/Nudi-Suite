@@ -3,8 +3,19 @@
 A Kannada office editor that runs entirely in the browser: the suite's own ONLYOFFICE 10.0.0 editors
 (`../sdkjs`, `../web-apps`), with ONLYOFFICE's converter compiled to WebAssembly in place of a server.
 
-**Status:** Word documents (`.docx`, `.doc`, `.odt`, `.rtf`, `.txt`). with Kannada typing, Kannada
-menus and offline use. Sheets, slides, PDFs and forms are not done yet.
+It opens, creates and saves these, with Kannada typing, Kannada menus and offline use:
+
+| Kind | Opens | New files are |
+| --- | --- | --- |
+| Documents | `.docx` `.doc` `.odt` `.rtf` `.txt` | `.docx` |
+| Spreadsheets | `.xlsx` `.xls` `.ods` `.csv` | `.xlsx` |
+| Presentations | `.pptx` `.ppt` `.odp` | `.pptx` |
+| PDFs and PDF forms | `.pdf` | `.pdf` |
+
+A PDF opens for reading and comments. "Edit PDF" on its Home tab turns on the tools for text, pages and forms.
+
+Not there yet: the ready-made slide designs. ONLYOFFICE's server generates them, so the Design tab of a
+presentation only offers the design the file already has.
 
 ## Privacy
 
@@ -19,7 +30,8 @@ menus and offline use. Sheets, slides, PDFs and forms are not done yet.
 
 - **Typing:** phonetic (`kannaDa`) or Nudi/KGP (`kanfnw`), chosen with the button at the right end of
   the status bar, which also shows the keys. Alt+K switches between Kannada and English. Both live in
-  `src/typing/engine.ts`. Search boxes and comments take Kannada too.
+  `src/typing/engine.ts`. Search boxes, comments and the formula bar take Kannada too. In a cell that
+  starts with `=`, only text in quotes does: `=LEN("ಕನ್ನಡ")`.
 - **Menu language:** English unless Kannada is chosen with the switch on the start page or in the status
   bar. It does not change what the keyboard types. In the editor, switching stores the draft and loads
   the document again.
@@ -31,7 +43,7 @@ menus and offline use. Sheets, slides, PDFs and forms are not done yet.
 ## Offline
 
 The built site (not `npm run dev`) has a service worker, `public/sw.js`. It keeps the files that were
-used, and all of them after the button on the start page (except the macro code editor and menus in
+used, and all of them, about 209 MB, after the button on the start page (except the macro code editor and menus in
 other languages). Browsers allow this only on `https://` and
 on `localhost`/`127.0.0.1`. A new version is used once all tabs of the old one are closed.
 
@@ -45,6 +57,9 @@ npm run build:interface   # builds ../web-apps in a separate work folder
 npm run assets            # collects the SDK, the interface and the fonts in public/editor
 npm run dev               # http://127.0.0.1:5180
 ```
+
+`build:interface` also joins each editor's hundreds of start-up modules into one `app.js`. Without that
+they load one by one, which is slow, and the PDF editor fails. `-- --bundle-only` repeats just that step.
 
 The first step writes tens of thousands of small files. On a slow disk, set `NUDI_BUILD_DIR` to a
 folder on a faster one for both `build:interface` and `assets`.
@@ -77,7 +92,9 @@ Upload everything in `dist/` to any static web host. There is nothing to install
 | `src/typing/` | Kannada typing: the layouts, and the hook into the editor |
 | `src/offline.ts`, `public/sw.js` | Offline use |
 | `locale/kn.txt` | Kannada menu texts |
-| `scripts/blank-word.mjs` | Makes the blank Kannada document new files start from |
+| `public/blank/` | The files that new ones start from |
+| `scripts/blank-word.mjs`, `scripts/blank-slides.mjs` | Make the blank document and presentation Kannada |
+| `scripts/x2t.mjs` | Runs the file converter in Node, for those two |
 | `public/x2t/` | The file converter |
 
 Licence: GNU AGPL v3. Third-party code is listed in `NOTICE.md`.

@@ -63,7 +63,12 @@ function addSwitches(win: Window, server: EditorServer) {
   group.className = "status-group";
   group.style.cssText = "display:flex;align-items:center;flex-shrink:0;padding-left:10px";
   group.append(menuSwitch(win.document, (language) => void switchMenus(win, server, language)), addTyping(win));
-  win.document.querySelector(".statusbar")!.append(group);
+  // The spreadsheet's bar places its parts itself and leaves room for the zoom group
+  const zoom = win.document.querySelector("#status-zoom-box");
+  if (zoom) {
+    zoom.prepend(group);
+    win.dispatchEvent(new Event("resize"));
+  } else win.document.querySelector(".statusbar")!.append(group);
 }
 
 export async function openEditor(server: EditorServer, placeholder: string) {
@@ -80,6 +85,8 @@ export async function openEditor(server: EditorServer, placeholder: string) {
       documentType: getDocumentType(doc.fileType),
       document: {
         ...doc,
+        // Said here, or the editor asks a server. PDF forms open in the PDF editor like other PDFs
+        isForm: false,
         permissions: { edit: true, chat: false, rename: true, protect: true, review: true, print: true },
       },
       editorConfig: {

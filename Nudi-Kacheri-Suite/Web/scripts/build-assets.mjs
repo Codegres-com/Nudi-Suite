@@ -22,8 +22,8 @@ const suite = resolve(web, "..");
 const out = join(web, "public/editor");
 const only = process.argv[2];
 
-/** Editors to serve: folders of ../sdkjs/configs. */
-const EDITORS = ["word"];
+/** Editors to serve: folders of ../sdkjs/configs. The PDF editor uses the Word one and pdf/src/engine. */
+const EDITORS = ["word", "cell", "slide"];
 const VERSION = "10.0.0";
 
 const FONTS = [
@@ -50,7 +50,7 @@ function copySdkFiles() {
   const from = need(join(suite, "sdkjs/deploy/sdkjs"), "Build sdkjs first (sdkjs/build).");
   cpSync(from, join(out, "sdkjs"), {
     recursive: true,
-    filter: (path) => !/\.map$|sdk-all(-min)?\.js$/.test(path),
+    filter: (path) => !/\.map$|sdk-all(-min)?\.js$|drawingfile_(ie|native)\.js$/.test(path),
   });
 }
 
@@ -79,7 +79,10 @@ async function buildSdk() {
 function copyInterface() {
   const work = resolve(process.env.NUDI_BUILD_DIR ?? join(web, ".build"));
   const from = need(join(work, "web-apps/deploy/web-apps"), "Run `npm run build:interface` first.");
-  cpSync(from, join(out, "web-apps"), { recursive: true });
+  // The modules in main/app are in app.js and code.js already
+  const modules = /[\\/]apps[\\/]\w+editor[\\/]main[\\/]app$/;
+  rmSync(join(out, "web-apps"), { recursive: true, force: true });
+  cpSync(from, join(out, "web-apps"), { recursive: true, filter: (file) => !modules.test(file) });
   // Asked for at each start: extra interface colours
   writeFileSync(join(out, "themes.json"), '{"themes":[]}');
 }

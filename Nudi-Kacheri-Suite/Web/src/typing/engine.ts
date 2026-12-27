@@ -161,3 +161,6 @@ export class TypingSession {
     return { back, text };
   }
 }
+
+/** Is the text after this part of a cell formula, which stays in English? Texts in quotes are not. */
+export const isFormulaPart = (before: string) => before.startsWith("=") && before.split('"').length % 2 === 1;

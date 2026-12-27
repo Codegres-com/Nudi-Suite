@@ -7,7 +7,8 @@ Everything in `Web/` is under the GNU AGPL v3 (`LICENSE.txt`).
   26 December 2026. Changed here: `versions.ts` and `plugins.ts` are rewritten (one local build, no
   plugins), `server.ts` never loads remote images and names new documents in Kannada,
   `x2t.ts` restarts a crashed worker, and `x2t.worker.ts` uses `/x2t/`. `font-sprites.ts` is new.
-  `public/blank/docx-v1.bin` is made by `scripts/blank-word.mjs`.
+  `public/blank/docx-v1.bin` is made by `scripts/blank-word.mjs`, and `scripts/blank-slides.mjs` changed the
+  language, fonts and texts of `pptx-v1.bin`. The document lock reply in `server.ts` also covers sheets, slides and PDFs.
 - `public/x2t/` is CryptPad's [onlyoffice-x2t-wasm](https://github.com/cryptpad/onlyoffice-x2t-wasm)
   v9.3.2+4 (AGPL-3.0), unmodified; `x2t.wasm` is stored gzipped as `x2t.wasm.bin`.
 - `public/editor/` (generated) is built from this repository's `sdkjs`, `web-apps` and `core-fonts`.
