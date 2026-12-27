@@ -1,0 +1,40 @@
+[submodule "Nudi-Kacheri-Suite/build_tools"]
+	path = Nudi-Kacheri-Suite/build_tools
+	url = https://github.com/ONLYOFFICE/build_tools.git
+	branch = master
+	shallow = true
+[submodule "Nudi-Kacheri-Suite/core"]
+	path = Nudi-Kacheri-Suite/core
+	url = https://github.com/ONLYOFFICE/core.git
+	branch = master
+	shallow = true
+[submodule "Nudi-Kacheri-Suite/core-fonts"]
+	path = Nudi-Kacheri-Suite/core-fonts
+	url = https://github.com/ONLYOFFICE/core-fonts.git
+	branch = master
+	shallow = true
+[submodule "Nudi-Kacheri-Suite/desktop-apps"]
+	path = Nudi-Kacheri-Suite/desktop-apps
+	url = https://github.com/ONLYOFFICE/desktop-apps.git
+	branch = master
+	shallow = true
+[submodule "Nudi-Kacheri-Suite/desktop-sdk"]
+	path = Nudi-Kacheri-Suite/desktop-sdk
+	url = https://github.com/ONLYOFFICE/desktop-sdk.git
+	branch = master
+	shallow = true
+[submodule "Nudi-Kacheri-Suite/dictionaries"]
+	path = Nudi-Kacheri-Suite/dictionaries
+	url = https://github.com/ONLYOFFICE/dictionaries.git
+	branch = master
+	shallow = true
+[submodule "Nudi-Kacheri-Suite/sdkjs"]
+	path = Nudi-Kacheri-Suite/sdkjs
+	url = https://github.com/ONLYOFFICE/sdkjs.git
+	branch = master
+	shallow = true
+[submodule "Nudi-Kacheri-Suite/web-apps"]
+	path = Nudi-Kacheri-Suite/web-apps
+	url = https://github.com/ONLYOFFICE/web-apps.git
+	branch = master
+	shallow = true
